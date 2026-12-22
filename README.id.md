@@ -54,10 +54,10 @@ Setelah repository dipublikasikan, one-liner yang digunakan adalah:
 bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
 ```
 
-Ganti placeholder repository sekali dengan:
+Untuk fork lain, ganti URL repository dengan:
 
 ```bash
-scripts/set-github-repo.sh username/pterodactyl-installer-plus
+bash scripts/set-github-repo.sh username/pterodactyl-installer-plus
 ```
 
 Script akan mengubah URL GitHub placeholder di file proyek. Review diff
@@ -76,7 +76,7 @@ Detail tema, backup, checksum, dan format custom package ada di
 ## Pengembangan dan pengujian
 
 ```bash
-sudo ./tests/run-tests.sh
+sudo bash tests/run-tests.sh
 /tmp/opencode/tools/shellcheck-v0.10.0/shellcheck -e SC1091 \
   install.sh lib/*.sh installers/*.sh ui/*.sh tests/*.sh scripts/*.sh
 ```

@@ -35,10 +35,10 @@ After publishing this repository, the public one-liner is:
 bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
 ```
 
-Replace the placeholder once with your real repository:
+For a fork, update the repository URLs with:
 
 ```bash
-scripts/set-github-repo.sh username/pterodactyl-installer-plus
+bash scripts/set-github-repo.sh username/pterodactyl-installer-plus
 ```
 
 Review the resulting diff before committing and pushing.
@@ -119,7 +119,7 @@ The hermetic test suite uses mock Blueprint commands and a temporary fake
 Panel. It does not run a real Blueprint build:
 
 ```bash
-sudo ./tests/run-tests.sh
+sudo bash tests/run-tests.sh
 ```
 
 Run ShellCheck locally:

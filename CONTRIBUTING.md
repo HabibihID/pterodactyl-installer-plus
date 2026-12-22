@@ -7,7 +7,7 @@ licensed files.
 Before opening a pull request:
 
 ```bash
-sudo ./tests/run-tests.sh
+sudo bash tests/run-tests.sh
 shellcheck -e SC1091 install.sh lib/*.sh installers/*.sh ui/*.sh tests/*.sh scripts/*.sh
 git diff --check
 ```
