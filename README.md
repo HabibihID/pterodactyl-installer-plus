@@ -1,0 +1,137 @@
+# pterodactyl-installer-plus
+
+[![ShellCheck and tests](https://github.com/HabibihID/pterodactyl-installer-plus/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/HabibihID/pterodactyl-installer-plus/actions/workflows/shellcheck.yml)
+[![License: GPL v3](https://img.shields.io/github/license/HabibihID/pterodactyl-installer-plus)](LICENSE)
+
+An unofficial, complete Bash installer for **Pterodactyl Panel**, **Wings**,
+uninstallation, and Blueprint themes. It is a GPLv3 fork/modification of
+[`pterodactyl-installer`](https://github.com/pterodactyl-installer/pterodactyl-installer).
+This project is **not associated with the official Pterodactyl Project**.
+
+## Features
+
+- Installs the Panel, its dependencies, database, Nginx, cronjob, and pteroq.
+- Installs Wings, Docker, and the systemd service.
+- Chains Panel and Wings installation on one host.
+- Supports stable/canary menu entries and Panel/Wings uninstallation.
+- Installs Blueprint and free Blueprint themes: Darkenate, Lumen, Lutheme,
+  Techtyl, and user-supplied custom extensions.
+- Installs Nebula from a purchased `.blueprint` file supplied by the user.
+- Creates a Panel archive and optionally a MariaDB/MySQL dump before theme
+  changes.
+- Verifies Panel compatibility, SHA-256 digests, and ZIP archive paths.
+
+## Quick start
+
+Run the installer as `root` from a local checkout:
+
+```bash
+sudo bash install.sh
+```
+
+After publishing this repository, the public one-liner is:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
+```
+
+Replace the placeholder once with your real repository:
+
+```bash
+scripts/set-github-repo.sh username/pterodactyl-installer-plus
+```
+
+Review the resulting diff before committing and pushing.
+
+## Theme commands
+
+List the catalog:
+
+```bash
+bash install.sh --list-themes
+```
+
+Install a free theme:
+
+```bash
+bash install.sh --theme darkenate
+bash install.sh --theme lumen --theme-version latest
+```
+
+Install a custom Blueprint package:
+
+```bash
+bash install.sh --theme custom --theme-file /root/my-theme.blueprint
+bash install.sh --theme custom --theme-file https://example.test/my-theme.blueprint
+```
+
+The interactive theme menu also supports installing Blueprint only, listing
+installed extensions, updating Blueprint, creating a backup, and removing an
+extension.
+
+### Nebula licensing
+
+Nebula is a paid product. This project does **not** bundle, mirror, or bypass
+its license. Purchase it, download your licensed `nebula.blueprint`, and pass
+it to the installer:
+
+```bash
+bash install.sh --theme nebula --theme-file /root/nebula.blueprint
+```
+
+Purchase links:
+
+- <https://www.sourcexchange.net/products/nebula>
+- <https://builtbybit.com/resources/nebula.32442>
+
+## Theme compatibility and safety
+
+Blueprint themes require Pterodactyl Panel v1.x. Panel v2 is rejected because
+it has a different frontend. The Blueprint release used for the catalog was
+tested through Panel v1.15.1; newer v1 versions are allowed with a warning and
+should be tested before production use.
+
+Before a theme changes the Panel, the installer:
+
+1. validates the ZIP archive;
+2. rejects absolute paths, backslash paths, and `..` path components;
+3. requires and parses `conf.yml`;
+4. matches a catalog package's identifier to its selected ID;
+5. verifies a pinned or user-provided SHA-256 digest when available.
+
+See [`docs/THEMES.md`](docs/THEMES.md) for the full catalog, backup behavior,
+environment variables, and custom package details.
+
+## Supported operating systems
+
+The upstream Panel/Wings support matrix is retained:
+
+| Distribution | Supported versions |
+| --- | --- |
+| Ubuntu | 22.04, 24.04, 26.04 |
+| Debian | 12, 13 |
+| Rocky Linux | 8, 9, 10 |
+| AlmaLinux | 8, 9, 10 |
+
+## Development and testing
+
+The hermetic test suite uses mock Blueprint commands and a temporary fake
+Panel. It does not run a real Blueprint build:
+
+```bash
+sudo ./tests/run-tests.sh
+```
+
+Run ShellCheck locally:
+
+```bash
+shellcheck -e SC1091 install.sh lib/*.sh installers/*.sh ui/*.sh tests/*.sh scripts/*.sh
+```
+
+GitHub Actions runs both ShellCheck and the hermetic tests.
+
+## License and attribution
+
+The upstream code remains under the GNU GPL v3. `LICENSE`, upstream copyright
+notices, and attribution are retained. This project is an independent,
+unofficial fork/modification.
