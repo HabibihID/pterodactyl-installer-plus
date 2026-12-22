@@ -13,7 +13,8 @@ git diff --check
 ```
 
 Theme changes should include hermetic tests using the mock Blueprint command.
-Never test against a production Panel without an independent backup.
+Nookure changes should use the mock Panel/PHP/Composer fixtures. Never test
+against a production Panel without an independent backup.
 
 Please state the user-visible behavior, operating-system assumptions, and
 validation performed in the pull request description. This project is an

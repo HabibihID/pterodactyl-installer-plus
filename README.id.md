@@ -1,7 +1,8 @@
 # pterodactyl-installer-plus
 
-Installer Bash lengkap untuk **Pterodactyl Panel**, **Wings**, uninstall, dan
-tema berbasis Blueprint. Proyek ini merupakan fork/modifikasi GPLv3 dari
+Installer Bash lengkap untuk **Pterodactyl Panel**, **Wings**, fork Panel
+Nookure, uninstall, dan tema berbasis Blueprint. Proyek ini merupakan
+fork/modifikasi GPLv3 dari
 [`pterodactyl-installer`](https://github.com/pterodactyl-installer/pterodactyl-installer)
 dan **tidak berafiliasi dengan Pterodactyl Project resmi**.
 
@@ -11,6 +12,8 @@ dan **tidak berafiliasi dengan Pterodactyl Project resmi**.
 - Instalasi Wings, Docker, dan service systemd.
 - Instalasi Panel + Wings sekaligus.
 - Dukungan menu stable/canary dan uninstall Panel/Wings.
+- Update Panel v1 yang sudah ada ke fork Panel Nookure resmi, dengan backup
+  wajib dan pembersihan maintenance mode.
 - Instalasi Blueprint dan tema Darkenate, Lumen, Lutheme, Techtyl, custom,
   serta Nebula melalui file berlisensi milik pengguna.
 - Backup Panel dan percobaan dump database sebelum perubahan tema.
@@ -48,6 +51,19 @@ sudo bash install.sh --theme lumen --theme-version latest
 sudo bash install.sh --theme custom --theme-file /root/theme.blueprint
 ```
 
+Untuk memasang/update fork Panel Nookure:
+
+```bash
+sudo bash install.sh --nookure
+sudo bash install.sh --nookure --nookure-version theme-1.4.0-1.15.2
+```
+
+Nookure bukan extension Blueprint. Installer memerlukan PHP 8.2+ dan Composer,
+membuat backup Panel wajib, memverifikasi checksum release resmi GitHub,
+mempertahankan `.env`, menjalankan langkah update upstream, dan berusaha
+mengeluarkan Panel dari maintenance mode jika update gagal. Panel v2 ditolak.
+Lihat [`docs/NOOKURE.md`](docs/NOOKURE.md) untuk detail dan sumber resmi.
+
 Setelah repository dipublikasikan, one-liner yang digunakan adalah:
 
 ```bash
@@ -81,8 +97,8 @@ sudo bash tests/run-tests.sh
   install.sh lib/*.sh installers/*.sh ui/*.sh tests/*.sh scripts/*.sh
 ```
 
-Test menggunakan mock Blueprint sehingga tidak mengubah panel nyata atau
-menjalankan build Blueprint di container.
+Test menggunakan mock Blueprint/Nookure sehingga tidak mengubah panel nyata,
+tidak menjalankan build Blueprint, Composer, atau update Nookure nyata.
 
 ## Lisensi dan atribusi
 

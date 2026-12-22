@@ -74,11 +74,12 @@ source /tmp/lib.sh
 
 usage() {
   cat <<EOF
-Pterodactyl installer+ - panel, Wings, Blueprint and themes in one script
+Pterodactyl installer+ - panel, Wings, Nookure, Blueprint and themes in one script
 
 Usage:
   bash install.sh [--help]
   bash install.sh [--theme [<id>] [theme options]]
+  bash install.sh --nookure [Nookure options]
   bash install.sh --list-themes
 
 Theme options:
@@ -93,6 +94,11 @@ Theme options:
   --list-themes               Print the theme catalogue and exit
   -h, --help                  Print this help and exit
 
+Nookure options:
+  --nookure                   Update an existing Panel with the Nookure fork
+  --nookure-version <tag>    Use "latest" or a Nookure release tag
+  --nookure-sha256 <hex>     Override the expected SHA-256 for panel.tar.gz
+
 Theme environment variables:
   PANEL_DIR                   Panel directory (default: /var/www/pterodactyl)
   BACKUP_DIR                  Backup directory (default: /var/backups/pterodactyl-installer)
@@ -101,6 +107,7 @@ Examples:
   bash install.sh --theme nebula --theme-file /root/nebula.blueprint
   bash install.sh --theme lumen
   bash install.sh --theme custom --theme-file https://example.com/theme.blueprint
+  bash install.sh --nookure --nookure-version latest
   bash install.sh --list-themes
 
 Nebula is a paid theme. Buy it from the official vendor and pass the purchased
@@ -110,8 +117,11 @@ EOF
 
 THEME_CLI=false
 THEME_NONINTERACTIVE=false
+NOOKURE_CLI=false
+NOOKURE_NONINTERACTIVE=false
 LIST_THEMES=false
 export THEME_NONINTERACTIVE
+export NOOKURE_NONINTERACTIVE
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -132,6 +142,28 @@ while [ $# -gt 0 ]; do
       export THEME_NONINTERACTIVE
       shift
     fi
+    ;;
+  --nookure)
+    NOOKURE_CLI=true
+    NOOKURE_NONINTERACTIVE=true
+    export NOOKURE_NONINTERACTIVE
+    shift
+    ;;
+  --nookure-version)
+    [ $# -ge 2 ] || {
+      error "--nookure-version requires a release tag or latest."
+      exit 2
+    }
+    export NOOKURE_VERSION="$2"
+    shift 2
+    ;;
+  --nookure-sha256)
+    [ $# -ge 2 ] || {
+      error "--nookure-sha256 requires a hex digest."
+      exit 2
+    }
+    export NOOKURE_SHA256="$2"
+    shift 2
     ;;
   --theme-file)
     [ $# -ge 2 ] || {
@@ -181,11 +213,31 @@ if [ "$LIST_THEMES" == true ]; then
   print_brake 70
   output "Install one with: bash install.sh --theme <id> [--theme-file <path|url>]"
   output "Nebula is paid: purchase it from the official vendor to receive nebula.blueprint."
+  output "Nookure is a separate Panel fork: run bash install.sh --nookure."
   exit 0
 fi
 
-if [ "$THEME_CLI" != true ] && { [ -n "${THEME_FILE:-}" ] || [ -n "${THEME_VERSION:-}" ] || [ -n "${THEME_SHA256:-}" ] || [ "${SKIP_BACKUP:-false}" == true ]; }; then
+if [ "$THEME_CLI" != true ] && [ "$NOOKURE_CLI" != true ] &&
+  { [ -n "${THEME_FILE:-}" ] || [ -n "${THEME_VERSION:-}" ] || [ -n "${THEME_SHA256:-}" ] || [ "${SKIP_BACKUP:-false}" == true ]; }; then
   error "--theme-file, --theme-version, --sha256 and --no-backup must be used together with --theme."
+  exit 2
+fi
+
+if [ "$THEME_CLI" == true ] && [ "$NOOKURE_CLI" == true ]; then
+  error "--theme and --nookure cannot be used together."
+  exit 2
+fi
+if [ "$NOOKURE_CLI" != true ] && { [ -n "${NOOKURE_VERSION:-}" ] || [ -n "${NOOKURE_SHA256:-}" ]; }; then
+  error "--nookure-version and --nookure-sha256 must be used together with --nookure."
+  exit 2
+fi
+if [ "$NOOKURE_CLI" == true ] && [ "${SKIP_BACKUP:-false}" == true ]; then
+  error "Nookure updates always require the mandatory Panel backup."
+  exit 2
+fi
+if [ "$NOOKURE_CLI" == true ] &&
+  { [ -n "${THEME_FILE:-}" ] || [ -n "${THEME_VERSION:-}" ] || [ -n "${THEME_SHA256:-}" ]; }; then
+  error "Blueprint theme options cannot be used together with --nookure."
   exit 2
 fi
 
@@ -233,6 +285,12 @@ if [ "$THEME_CLI" == true ]; then
   exit 0
 fi
 
+if [ "$NOOKURE_CLI" == true ]; then
+  execute "nookure"
+  rm -rf /tmp/lib.sh
+  exit 0
+fi
+
 welcome ""
 
 done=false
@@ -242,6 +300,7 @@ while [ "$done" == false ]; do
     "Install Wings"
     "Install both [0] and [1] on the same machine (wings script runs after panel)"
     "Install / manage themes (Blueprint, Nebula, Darkenate, Lumen and more)"
+    "Install/update Nookure Panel fork (full Panel replacement)"
     $'Uninstall panel or wings\n'
 
     "Install panel with canary version of the script (lives in the branch, may be broken!)"
@@ -255,6 +314,7 @@ while [ "$done" == false ]; do
     "wings"
     "panel;wings"
     "themes"
+    "nookure"
     "uninstall"
 
     "panel_canary"

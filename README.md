@@ -4,7 +4,7 @@
 [![License: GPL v3](https://img.shields.io/github/license/HabibihID/pterodactyl-installer-plus)](LICENSE)
 
 An unofficial, complete Bash installer for **Pterodactyl Panel**, **Wings**,
-uninstallation, and Blueprint themes. It is a GPLv3 fork/modification of
+the Nookure Panel fork, uninstallation, and Blueprint themes. It is a GPLv3 fork/modification of
 [`pterodactyl-installer`](https://github.com/pterodactyl-installer/pterodactyl-installer).
 This project is **not associated with the official Pterodactyl Project**.
 
@@ -14,6 +14,8 @@ This project is **not associated with the official Pterodactyl Project**.
 - Installs Wings, Docker, and the systemd service.
 - Chains Panel and Wings installation on one host.
 - Supports stable/canary menu entries and Panel/Wings uninstallation.
+- Updates an existing Pterodactyl v1 Panel to the official Nookure Panel fork,
+  with a mandatory backup and maintenance-mode cleanup.
 - Installs Blueprint and free Blueprint themes: Darkenate, Lumen, Lutheme,
   Techtyl, and user-supplied custom extensions.
 - Installs Nebula from a purchased `.blueprint` file supplied by the user.
@@ -69,6 +71,22 @@ The interactive theme menu also supports installing Blueprint only, listing
 installed extensions, updating Blueprint, creating a backup, and removing an
 extension.
 
+## Nookure Panel fork
+
+Nookure is a full Panel fork, not a Blueprint extension. Update an existing
+Pterodactyl v1 Panel with the official Nookure release:
+
+```bash
+bash install.sh --nookure
+bash install.sh --nookure --nookure-version theme-1.4.0-1.15.2
+```
+
+The updater requires PHP 8.2+ and Composer, creates a mandatory Panel backup,
+verifies the official GitHub release digest, preserves `.env`, runs the
+upstream update steps, and restores maintenance mode even when an update step
+fails. It rejects Panel v2. See [`docs/NOOKURE.md`](docs/NOOKURE.md) for the
+full behavior and source links.
+
 ### Nebula licensing
 
 Nebula is a paid product. This project does **not** bundle, mirror, or bypass
@@ -115,8 +133,9 @@ The upstream Panel/Wings support matrix is retained:
 
 ## Development and testing
 
-The hermetic test suite uses mock Blueprint commands and a temporary fake
-Panel. It does not run a real Blueprint build:
+The hermetic test suite uses mock Blueprint/Nookure commands and temporary fake
+Panel fixtures. It does not run a real Blueprint build, Composer update, or
+Nookure release update:
 
 ```bash
 sudo bash tests/run-tests.sh

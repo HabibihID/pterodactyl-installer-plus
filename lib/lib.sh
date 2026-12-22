@@ -284,6 +284,20 @@ load_themes_lib() {
   source "$dest"
 }
 
+# Download (or copy, in local checkout mode) the shared panel backup helpers
+# and source them.
+load_panel_backup_lib() {
+  local dest="/tmp/pterodactyl-panel-backup.sh"
+  if [ "${PTERO_LOCAL_MODE:-false}" == "true" ] && [ -n "${PTERO_REPO_DIR:-}" ] &&
+    [ -f "$PTERO_REPO_DIR/lib/panel-backup.sh" ]; then
+    cp "$PTERO_REPO_DIR/lib/panel-backup.sh" "$dest" || return 1
+  else
+    curl -fsSL -o "$dest" "$GITHUB_URL/lib/panel-backup.sh" || return 1
+  fi
+  # shellcheck source=lib/panel-backup.sh
+  source "$dest"
+}
+
 array_contains_element() {
   local e match="$1"
   shift

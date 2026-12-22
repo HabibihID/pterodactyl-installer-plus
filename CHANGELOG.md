@@ -6,6 +6,14 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 Reserved for changes after the initial public release.
 
+### Added
+
+- Separate Nookure Panel-fork updater sourced from the official
+  `Nookure/NookTheme` release asset.
+- Mandatory Panel backups, release SHA-256 verification, tar path validation,
+  maintenance-mode restoration, Composer/cache/database/permission/queue steps,
+  and hermetic Nookure tests.
+
 ## v1.0.0 (2026-12-22)
 
 ### Added

@@ -5,6 +5,9 @@ Pterodactyl Panel v1.x installation. It is deliberately separate from the
 panel and Wings installers so an already-running panel can be backed up and
 themed without reinstalling it.
 
+Nookure is not a Blueprint theme. It is a full Panel fork update with its own
+installer flow; see [`NOOKURE.md`](NOOKURE.md).
+
 ## Compatibility
 
 - Pterodactyl Panel v1.x is required.
