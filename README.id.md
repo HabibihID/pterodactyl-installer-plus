@@ -38,13 +38,29 @@ Tautan pembelian:
 
 ## Cara menjalankan
 
-Jalankan sebagai `root` dari repository lokal:
+Jalankan sebagai `root` di server. Perintah ini membuka menu lengkap:
 
 ```bash
-sudo bash install.sh
+bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
 ```
 
-Untuk tema:
+Opsi di bawah juga bisa ditambahkan di akhir perintah itu, misalnya
+`--list-themes`. Dari clone lokal, pakai `sudo bash install.sh`.
+
+### Panel v1 atau v2
+
+Installer menanyakan versi Panel saat instalasi dan memasang rilis stabil
+terbarunya.
+
+| | Panel v1 | Panel v2 |
+| --- | --- | --- |
+| Tema Blueprint | Ya | Tidak |
+| Nookure | Ya | Tidak |
+| Wings | Ya | Ya |
+
+Pilih v1 jika ingin memakai tema atau Nookure.
+
+### Tema
 
 ```bash
 sudo bash install.sh --list-themes
@@ -54,7 +70,11 @@ sudo bash install.sh --theme custom --theme-file /root/theme.blueprint
 sudo bash install.sh --update-themes
 ```
 
-Untuk memasang/update fork Panel Nookure:
+Pasang satu tema saja. Hapus tema lama lewat menu sebelum memasang tema lain.
+
+### Nookure
+
+Nookure dipasang di atas Panel v1 yang sudah ada:
 
 ```bash
 sudo bash install.sh --nookure
@@ -70,13 +90,12 @@ Rilis Nookure biasanya menyusul Panel resmi. Jika basisnya lebih lama daripada
 Panel yang terpasang, update dihentikan karena akan menghapus perbaikan keamanan
 terbaru. Pakai `--allow-downgrade` jika tetap ingin memasangnya.
 
+Nookure menghapus tema Blueprint yang sudah terpasang. Pasang lagi temanya
+setelah Nookure selesai.
+
 Lihat [`docs/NOOKURE.md`](docs/NOOKURE.md) untuk detail dan sumber resmi.
 
-Setelah repository dipublikasikan, one-liner yang digunakan adalah:
-
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
-```
+### Memakai fork sendiri
 
 Untuk fork lain, ganti URL repository dengan:
 
@@ -96,6 +115,22 @@ harus diuji terlebih dahulu.
 
 Detail tema, backup, checksum, dan format custom package ada di
 [`docs/THEMES.md`](docs/THEMES.md).
+
+## Status pengujian
+
+Diuji pada Desember 2026 di Ubuntu 24.04 (x86_64) dengan rilis asli: Panel
+v1.15.3 dan v2.0.0, Wings v1.13.6, Nookure, Blueprint, kesembilan tema gratis,
+update tema, dan uninstall.
+
+Belum diuji: distro lain, arm64, Let's Encrypt dengan domain asli, Nebula, dan
+menjalankan server game di Wings.
+
+## Belum tersedia
+
+- Update Panel atau Wings yang sudah terpasang.
+- Restore dari backup. Backup dibuat otomatis di
+  `/var/backups/pterodactyl-installer`, tetapi harus dikembalikan manual.
+- Tema untuk Panel v2.
 
 ## Pengembangan dan pengujian
 

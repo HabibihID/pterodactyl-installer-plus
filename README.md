@@ -27,17 +27,28 @@ This project is **not associated with the official Pterodactyl Project**.
 
 ## Quick start
 
-Run the installer as `root` from a local checkout:
-
-```bash
-sudo bash install.sh
-```
-
-After publishing this repository, the public one-liner is:
+Run the installer as `root` on the server. This opens the full menu:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/HabibihID/pterodactyl-installer-plus/main/install.sh)
 ```
+
+The options below can also be added to the end of that command, for example
+`--list-themes`. From a local checkout, use `sudo bash install.sh`.
+
+### Panel v1 or v2
+
+The installer asks for the Panel version and installs its latest stable release.
+
+| | Panel v1 | Panel v2 |
+| --- | --- | --- |
+| Blueprint themes | Yes | No |
+| Nookure | Yes | No |
+| Wings | Yes | Yes |
+
+Choose v1 if you want themes or Nookure.
+
+### Using your own fork
 
 For a fork, update the repository URLs with:
 
@@ -75,6 +86,9 @@ bash install.sh --theme custom --theme-file /root/my-theme.blueprint
 bash install.sh --theme custom --theme-file https://example.test/my-theme.blueprint
 ```
 
+Install one theme at a time. Remove the current theme from the menu before you
+install another one.
+
 The interactive theme menu also supports installing Blueprint only, listing
 installed extensions, updating Blueprint, creating a backup, and removing an
 extension.
@@ -97,6 +111,8 @@ fails. It rejects Panel v2.
 Nookure releases follow the official Panel with a delay. If the release is based
 on an older Panel than the installed one, the update stops, because it would undo
 newer security fixes. Pass `--allow-downgrade` to install it anyway.
+
+Nookure removes installed Blueprint themes. Install them again afterwards.
 
 See [`docs/NOOKURE.md`](docs/NOOKURE.md) for the
 full behavior and source links.
@@ -144,6 +160,22 @@ The upstream Panel/Wings support matrix is retained:
 | Debian | 12, 13 |
 | Rocky Linux | 8, 9, 10 |
 | AlmaLinux | 8, 9, 10 |
+
+## Test status
+
+Tested in December 2026 on Ubuntu 24.04 (x86_64) with the real releases: Panel
+v1.15.3 and v2.0.0, Wings v1.13.6, Nookure, Blueprint, all nine free themes,
+theme updates, and uninstallation.
+
+Not tested: other distributions, arm64, Let's Encrypt with a real domain, Nebula,
+and running a game server on Wings.
+
+## Not available yet
+
+- Updating an installed Panel or Wings.
+- Restoring a backup. Backups are written to `/var/backups/pterodactyl-installer`
+  automatically, but have to be restored by hand.
+- Themes for Panel v2.
 
 ## Development and testing
 
