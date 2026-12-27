@@ -22,7 +22,6 @@ installer flow; see [`NOOKURE.md`](NOOKURE.md). The theme menu and
 
 | ID | Theme | Type | Source |
 | --- | --- | --- | --- |
-| `nebula` | Nebula | Paid | User-supplied purchased `nebula.blueprint` |
 | `darkenate` | Darkenate | Free | `blueprint-community/extension-darkenate` |
 | `lumen` | Lumen | Free | `luminare-dev/lumen-pterodactyl-theme` |
 | `lutheme` | Lutheme | Free | `lucas11222/lutheme` |
@@ -43,21 +42,6 @@ different GitHub release. A custom checksum can be supplied with
 Install one theme at a time: themes change the same pages, so remove the current
 theme before you install another one. The Darkenate project is archived and gets
 no further updates.
-
-### Nebula licensing
-
-Nebula is a paid product. This repository does not include, mirror, or bypass
-its license. Purchase it from the vendor, download the licensed file, and pass
-that file to the installer:
-
-```bash
-bash install.sh --theme nebula --theme-file /root/nebula.blueprint
-```
-
-Purchase links:
-
-- <https://www.sourcexchange.net/products/nebula>
-- <https://builtbybit.com/resources/nebula.32442>
 
 ## Commands
 
@@ -84,7 +68,7 @@ Update every installed free theme to its latest release:
 bash install.sh --update-themes
 ```
 
-Themes that are already current are skipped. Nebula and custom extensions have no
+Themes that are already current are skipped. Custom extensions have no
 update source; install their new `.blueprint` file instead.
 
 Inspect the catalog:

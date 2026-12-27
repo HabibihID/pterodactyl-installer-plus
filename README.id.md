@@ -16,25 +16,10 @@ dan **tidak berafiliasi dengan Pterodactyl Project resmi**.
   wajib dan pembersihan maintenance mode.
 - Instalasi Blueprint dan sembilan tema gratis: Darkenate, Lumen, Lutheme,
   Techtyl, Abyss Purple, Emerald Abyss, Crimson Abyss, Amber Abyss, NeverPanel,
-  tema custom, serta Nebula melalui file berlisensi milik pengguna.
+  serta tema custom dari file `.blueprint`.
 - Update tema gratis yang terpasang ke rilis terbaru.
 - Backup Panel dan percobaan dump database sebelum perubahan tema.
 - Validasi versi Panel, checksum SHA-256, dan keamanan path di arsip ZIP.
-
-## Nebula
-
-Nebula adalah tema berbayar. Installer ini **tidak membundel, membajak, atau
-mengunduh Nebula secara gratis**. Beli dari vendor, lalu masukkan file
-`nebula.blueprint` milik Anda:
-
-```bash
-bash install.sh --theme nebula --theme-file /root/nebula.blueprint
-```
-
-Tautan pembelian:
-
-- <https://www.sourcexchange.net/products/nebula>
-- <https://builtbybit.com/resources/nebula.32442>
 
 ## Cara menjalankan
 
@@ -123,7 +108,7 @@ Diuji pada Desember 2026 di Ubuntu 24.04 (x86_64) dengan rilis asli: Panel
 v1.15.3 dan v2.0.0, Wings v1.13.6, Nookure, Blueprint, kesembilan tema gratis,
 update tema, dan uninstall.
 
-Belum diuji: distro lain, arm64, Let's Encrypt dengan domain asli, Nebula, dan
+Belum diuji: distro lain, arm64, Let's Encrypt dengan domain asli, dan
 menjalankan server game di Wings.
 
 ## Belum tersedia

@@ -19,6 +19,10 @@ Reserved for changes after the initial public release.
 - `--allow-downgrade` for `--nookure`.
 - Nookure in the theme menu and as `--theme nookure`.
 
+### Removed
+
+- Nebula is no longer in the theme catalogue.
+
 ### Changed
 
 - Panel v2 is installed from its latest stable release instead of the

@@ -182,7 +182,7 @@ assert_contains "--nookure" "$TMP/help.txt"
 echo "Checking mandatory Nookure backup CLI guard..."
 expect_failure bash "$ROOT/install.sh" --nookure --no-backup
 bash "$ROOT/install.sh" --list-themes >"$TMP/catalogue.txt"
-assert_contains "nebula" "$TMP/catalogue.txt"
+grep -iq nebula "$TMP/catalogue.txt" && fail "Nebula is still in the catalogue"
 assert_contains "custom" "$TMP/catalogue.txt"
 
 echo "Checking non-interactive custom theme installation..."
@@ -297,8 +297,9 @@ NOOKURE_LINK_DIGEST=$(sha256sum "$NOOKURE_LINK_PACKAGE" | awk '{print $1}')
 expect_failure run_nookure_installer NOOKURE_PACKAGE_FILE="$NOOKURE_LINK_PACKAGE" \
   NOOKURE_SHA256="$NOOKURE_LINK_DIGEST"
 
-echo "Checking paid Nebula requires a user-supplied file..."
-expect_failure run_theme_installer THEME_ACTION=install THEME_ID=nebula SKIP_BACKUP=true
+echo "Checking unknown theme IDs are rejected..."
+expect_failure run_theme_installer THEME_ACTION=install THEME_ID=nebula SKIP_BACKUP=true >"$TMP/out.txt" 2>&1
+assert_contains "Unknown theme ID: nebula" "$TMP/out.txt"
 
 echo "Checking unsafe archive paths are rejected..."
 BAD_PACKAGE="$TMP/unsafe.blueprint"
@@ -391,8 +392,12 @@ mv "$TMP/longtheme.saved" "$PANEL/longtheme.blueprint"
 
 echo "Checking the theme menu survives a failed action..."
 cp "$ROOT/lib/lib.sh" /tmp/lib.sh
-printf '1\n\n0\n' | env PTERO_LOCAL_MODE=true PTERO_REPO_DIR="$ROOT" PANEL_DIR="$PANEL" \
-  bash "$ROOT/ui/themes.sh" >"$TMP/out.txt" 2>&1 || fail "The theme menu exited after a failed action"
+theme_menu() {
+  env PTERO_LOCAL_MODE=true PTERO_REPO_DIR="$ROOT" PANEL_DIR="$PANEL" bash "$ROOT/ui/themes.sh"
+}
+CUSTOM=$(printf '0\n' | theme_menu | sed -nE 's/^\* \[([0-9]+)\] Install a custom.*/\1/p')
+# An empty path makes the custom theme action fail.
+printf '%s\n\n0\n' "$CUSTOM" | theme_menu >"$TMP/out.txt" 2>&1 || fail "The theme menu exited after a failed action"
 [ "$(grep -c 'Theme manager' "$TMP/out.txt")" == 2 ] || fail "The theme menu was not shown again"
 
 # Offline stand-ins for DNS and the network, used by the tests below.

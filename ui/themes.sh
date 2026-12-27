@@ -45,7 +45,7 @@ confirm() {
 }
 
 install_catalog_theme() {
-  local id="$1" name version file
+  local id="$1" name version
 
   name=$(theme_get "$id" name)
   version=$(theme_get "$id" version)
@@ -54,22 +54,9 @@ install_catalog_theme() {
   export THEME_VERSION=""
   export THEME_SHA256=""
 
-  if [ "$id" == "nebula" ]; then
-    output "Nebula is a paid Blueprint theme; this installer does not pirate or bundle it."
-    output "Purchase: https://www.sourcexchange.net/products/nebula"
-    output "Alternative marketplace: https://builtbybit.com/resources/nebula.32442"
-    echo -n "* Path or HTTPS URL to your purchased nebula.blueprint: "
-    read -r file || file=""
-    [ -n "$file" ] || {
-      error "A purchased Nebula .blueprint file is required."
-      return 1
-    }
-    export THEME_FILE="$file"
-  else
-    echo -n "* Version for $name (enter for pinned $version, or type latest/tag): "
-    read -r version || version=""
-    [ -z "$version" ] || export THEME_VERSION="$version"
-  fi
+  echo -n "* Version for $name (enter for pinned $version, or type latest/tag): "
+  read -r version || version=""
+  [ -z "$version" ] || export THEME_VERSION="$version"
 
   if ! confirm "Install $name"; then
     output "Theme installation cancelled."
@@ -136,11 +123,9 @@ install_blueprint_only() {
 labels=()
 actions=()
 build_menu() {
-  local id suffix
+  local id
   for id in $(theme_ids); do
-    suffix=""
-    [ "$(theme_get "$id" kind)" != paid ] || suffix=" (paid; provide purchased .blueprint)"
-    labels+=("Install $(theme_get "$id" name)$suffix")
+    labels+=("Install $(theme_get "$id" name)")
     actions+=("install_catalog_theme $id")
   done
   labels+=("Install Nookure (free; replaces the whole Panel)")

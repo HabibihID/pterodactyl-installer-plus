@@ -36,15 +36,12 @@ export PANEL_DIR="${PANEL_DIR:-/var/www/pterodactyl}"
 # Catalogue columns (pipe separated):
 #   id|name|kind|source|repo|asset|version|url|sha256|vendor|description
 #
-# kind:   paid  -> requires a purchased or manually downloaded .blueprint file
-#         free  -> open-source theme with a pinned GitHub release asset
-# source: user   -> THEME_FILE (path or URL) must be supplied
-#         github -> downloaded from the pinned release URL (or THEME_VERSION)
+# kind:   free   -> open-source theme with a pinned GitHub release asset
+# source: github -> downloaded from the pinned release URL (or THEME_VERSION)
 #
 # The pinned versions and SHA-256 sums were verified against the upstream
 # GitHub releases on 2026-12-27. Use THEME_VERSION=latest for newer releases.
-THEME_CATALOG='nebula|Nebula|paid|user|prplwtf/Nebula|nebula.blueprint|2.2-3|||https://www.sourcexchange.net/products/nebula|Premium Blueprint theme by Emma with a full in-panel designer. Requires your own purchased nebula.blueprint file.
-darkenate|Darkenate|free|github|blueprint-community/extension-darkenate|darkenate.blueprint|v2.0.3|https://github.com/blueprint-community/extension-darkenate/releases/download/v2.0.3/darkenate.blueprint|4df955f057ab65e7bbae95773cd8f1185cd532d7dc4f4b738f5861c2a75d6508|https://github.com/blueprint-community/extension-darkenate|Dark theme for the client area and admin area. The project is archived and gets no further updates.
+THEME_CATALOG='darkenate|Darkenate|free|github|blueprint-community/extension-darkenate|darkenate.blueprint|v2.0.3|https://github.com/blueprint-community/extension-darkenate/releases/download/v2.0.3/darkenate.blueprint|4df955f057ab65e7bbae95773cd8f1185cd532d7dc4f4b738f5861c2a75d6508|https://github.com/blueprint-community/extension-darkenate|Dark theme for the client area and admin area. The project is archived and gets no further updates.
 lumen|Lumen|free|github|luminare-dev/lumen-pterodactyl-theme|lumen.blueprint|v0.1.0|https://github.com/luminare-dev/lumen-pterodactyl-theme/releases/download/v0.1.0/lumen.blueprint|d729284900d9d9a4707e38f3d9a4389747d55fc43155477ece7457f46c51ade0|https://github.com/luminare-dev/lumen-pterodactyl-theme|Modern light and dark theme with a live customizer in the admin area.
 lutheme|Lutheme|free|github|lucas11222/lutheme|lutheme.blueprint|1.4|https://github.com/lucas11222/lutheme/releases/download/1.4/lutheme.blueprint|4b3482dd60b6730c2ec36539499697cdc9e4185e2ed5ceb6f2825eb58986ba23|https://github.com/lucas11222/lutheme|Lightweight Blueprint theme.
 techtyl|Techtyl|free|github|theredstonee/Techtyl|techtyl.blueprint|v1.2.2|https://github.com/theredstonee/Techtyl/releases/download/v1.2.2/techtyl.blueprint|d88e002358ced743b6a110d9a435e13925abb2309e2637ca00954359fa70c6f1|https://github.com/theredstonee/Techtyl|Theme with a live designer and optional modules (tickets, billing, accounts, server tools, AI assistant).
@@ -96,18 +93,13 @@ theme_get() {
 }
 
 theme_print_catalog() {
-  local id name kind version description suffix
+  local id name kind version description
   for id in $(theme_ids); do
     name=$(theme_get "$id" name)
     kind=$(theme_get "$id" kind)
     version=$(theme_get "$id" version)
     description=$(theme_get "$id" description)
-    if [ "$kind" == "paid" ]; then
-      suffix="(paid, bring your own purchased .blueprint)"
-    else
-      suffix="(free, pinned $version)"
-    fi
-    output "$(printf '%-13s %-14s %s' "$id" "$name" "$suffix")"
+    output "$(printf '%-13s %-14s (%s, pinned %s)' "$id" "$name" "$kind" "$version")"
     output "              $description"
   done
   output "nookure       Nookure        (free, replaces the whole Panel)"
@@ -139,7 +131,7 @@ validate_panel_for_themes() {
   if [[ "$version" =~ ^([0-9]+)\. ]]; then
     major="${BASH_REMATCH[1]}"
     if [ "$major" != "1" ]; then
-      error "Detected Pterodactyl Panel v$version. Blueprint themes (Nebula, Darkenate, Lumen, ...) require Pterodactyl v1.x."
+      error "Detected Pterodactyl Panel v$version. Blueprint themes (Darkenate, Lumen, Techtyl, ...) require Pterodactyl v1.x."
       output "Pterodactyl v2 has a different frontend and Blueprint is not compatible with it."
       return 1
     fi

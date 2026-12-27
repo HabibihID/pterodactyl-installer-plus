@@ -280,11 +280,6 @@ prepare_theme_package() {
   elif [ "$id" == "custom" ]; then
     error "Custom themes require --theme-file or THEME_FILE."
     return 1
-  elif [ "$(theme_get "$id" source)" == "user" ]; then
-    error "Nebula is a paid theme and requires your purchased nebula.blueprint file."
-    output "Purchase: https://www.sourcexchange.net/products/nebula"
-    output "Alternative marketplace: https://builtbybit.com/resources/nebula.32442"
-    return 1
   else
     [ -z "$THEME_SHA256" ] || expected="$THEME_SHA256"
     resolve_github_theme "$id"

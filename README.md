@@ -20,7 +20,6 @@ This project is **not associated with the official Pterodactyl Project**.
   Techtyl, Abyss Purple, Emerald Abyss, Crimson Abyss, Amber Abyss, NeverPanel,
   and user-supplied custom extensions.
 - Updates installed free themes to their latest release.
-- Installs Nebula from a purchased `.blueprint` file supplied by the user.
 - Creates a Panel archive and optionally a MariaDB/MySQL dump before theme
   changes.
 - Verifies Panel compatibility, SHA-256 digests, and ZIP archive paths.
@@ -118,21 +117,6 @@ Nookure removes installed Blueprint themes. Install them again afterwards.
 See [`docs/NOOKURE.md`](docs/NOOKURE.md) for the
 full behavior and source links.
 
-### Nebula licensing
-
-Nebula is a paid product. This project does **not** bundle, mirror, or bypass
-its license. Purchase it, download your licensed `nebula.blueprint`, and pass
-it to the installer:
-
-```bash
-bash install.sh --theme nebula --theme-file /root/nebula.blueprint
-```
-
-Purchase links:
-
-- <https://www.sourcexchange.net/products/nebula>
-- <https://builtbybit.com/resources/nebula.32442>
-
 ## Theme compatibility and safety
 
 Blueprint themes require Pterodactyl Panel v1.x. Panel v2 is rejected because
@@ -168,7 +152,7 @@ Tested in December 2026 on Ubuntu 24.04 (x86_64) with the real releases: Panel
 v1.15.3 and v2.0.0, Wings v1.13.6, Nookure, Blueprint, all nine free themes,
 theme updates, and uninstallation.
 
-Not tested: other distributions, arm64, Let's Encrypt with a real domain, Nebula,
+Not tested: other distributions, arm64, Let's Encrypt with a real domain,
 and running a game server on Wings.
 
 ## Not available yet

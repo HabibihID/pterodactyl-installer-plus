@@ -88,7 +88,7 @@ Theme options:
                               without questions. IDs: see --list-themes, or
                               custom, blueprint. "nookure" equals --nookure
   --update-themes             Update every installed free theme to its latest release
-  --theme-file <path|url>     .blueprint file for --theme nebula / --theme custom
+  --theme-file <path|url>     .blueprint file for --theme custom
                               (also works as a custom package for free theme IDs)
   --theme-version <version>   Install another release of a free theme, or "latest"
   --sha256 <hex>              Expected SHA-256 for --theme-file / --theme-version
@@ -107,14 +107,10 @@ Theme environment variables:
   BACKUP_DIR                  Backup directory (default: /var/backups/pterodactyl-installer)
 
 Examples:
-  bash install.sh --theme nebula --theme-file /root/nebula.blueprint
   bash install.sh --theme lumen
   bash install.sh --theme custom --theme-file https://example.com/theme.blueprint
   bash install.sh --nookure --nookure-version latest
   bash install.sh --list-themes
-
-Nebula is a paid theme. Buy it from the official vendor and pass the purchased
-.blueprint file to this script; it is never downloaded or bundled for free.
 EOF
 }
 
@@ -233,7 +229,6 @@ if [ "$LIST_THEMES" == true ]; then
   theme_print_catalog
   print_brake 70
   output "Install one with: bash install.sh --theme <id> [--theme-file <path|url>]"
-  output "Nebula is paid: purchase it from the official vendor to receive nebula.blueprint."
   exit 0
 fi
 
@@ -281,7 +276,7 @@ execute() {
   # Blueprint themes only exist for Panel v1.
   if [[ "$ui_action" == "panel" && "${SKIP_THEME_PROMPT:-false}" != "true" ]] &&
     grep -Eqs "'version' => '1\." "${PANEL_DIR:-/var/www/pterodactyl}/config/app.php"; then
-    echo -n "* Do you want to install a theme now (Blueprint, Nebula, Darkenate, Lumen, ...)? (y/N): "
+    echo -n "* Do you want to install a theme now (Darkenate, Lumen, Techtyl, ...)? (y/N): "
     read -r CONFIRM_THEME || CONFIRM_THEME=""
     if is_yes "$CONFIRM_THEME"; then
       execute "themes" || warning "The theme step failed. Run install.sh --theme later to try again."
@@ -321,7 +316,7 @@ while [ "$done" == false ]; do
     "Install the panel"
     "Install Wings"
     "Install both [0] and [1] on the same machine (wings script runs after panel)"
-    "Install / manage themes (Blueprint, Nebula, Darkenate, Lumen and more)"
+    "Install / manage themes (Darkenate, Lumen, Techtyl, Nookure and more)"
     "Install/update Nookure Panel fork (full Panel replacement)"
     $'Uninstall panel or wings\n'
 
