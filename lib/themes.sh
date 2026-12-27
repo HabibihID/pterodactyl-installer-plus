@@ -42,15 +42,20 @@ export PANEL_DIR="${PANEL_DIR:-/var/www/pterodactyl}"
 #         github -> downloaded from the pinned release URL (or THEME_VERSION)
 #
 # The pinned versions and SHA-256 sums were verified against the upstream
-# GitHub releases on 2026-12-22. Use THEME_VERSION=latest for newer releases.
+# GitHub releases on 2026-12-27. Use THEME_VERSION=latest for newer releases.
 THEME_CATALOG='nebula|Nebula|paid|user|prplwtf/Nebula|nebula.blueprint|2.2-3|||https://www.sourcexchange.net/products/nebula|Premium Blueprint theme by Emma with a full in-panel designer. Requires your own purchased nebula.blueprint file.
-darkenate|Darkenate|free|github|blueprint-community/extension-darkenate|darkenate.blueprint|v2.0.3|https://github.com/blueprint-community/extension-darkenate/releases/download/v2.0.3/darkenate.blueprint|4df955f057ab65e7bbae95773cd8f1185cd532d7dc4f4b738f5861c2a75d6508|https://github.com/blueprint-community/extension-darkenate|Dark theme for the client area and admin area.
+darkenate|Darkenate|free|github|blueprint-community/extension-darkenate|darkenate.blueprint|v2.0.3|https://github.com/blueprint-community/extension-darkenate/releases/download/v2.0.3/darkenate.blueprint|4df955f057ab65e7bbae95773cd8f1185cd532d7dc4f4b738f5861c2a75d6508|https://github.com/blueprint-community/extension-darkenate|Dark theme for the client area and admin area. The project is archived and gets no further updates.
 lumen|Lumen|free|github|luminare-dev/lumen-pterodactyl-theme|lumen.blueprint|v0.1.0|https://github.com/luminare-dev/lumen-pterodactyl-theme/releases/download/v0.1.0/lumen.blueprint|d729284900d9d9a4707e38f3d9a4389747d55fc43155477ece7457f46c51ade0|https://github.com/luminare-dev/lumen-pterodactyl-theme|Modern light and dark theme with a live customizer in the admin area.
 lutheme|Lutheme|free|github|lucas11222/lutheme|lutheme.blueprint|1.4|https://github.com/lucas11222/lutheme/releases/download/1.4/lutheme.blueprint|4b3482dd60b6730c2ec36539499697cdc9e4185e2ed5ceb6f2825eb58986ba23|https://github.com/lucas11222/lutheme|Lightweight Blueprint theme.
-techtyl|Techtyl|free|github|theredstonee/Techtyl|techtyl.blueprint|v1.2.2|https://github.com/theredstonee/Techtyl/releases/download/v1.2.2/techtyl.blueprint|d88e002358ced743b6a110d9a435e13925abb2309e2637ca00954359fa70c6f1|https://github.com/theredstonee/Techtyl|Theme with a live designer and optional modules (tickets, billing, accounts, server tools, AI assistant).'
+techtyl|Techtyl|free|github|theredstonee/Techtyl|techtyl.blueprint|v1.2.2|https://github.com/theredstonee/Techtyl/releases/download/v1.2.2/techtyl.blueprint|d88e002358ced743b6a110d9a435e13925abb2309e2637ca00954359fa70c6f1|https://github.com/theredstonee/Techtyl|Theme with a live designer and optional modules (tickets, billing, accounts, server tools, AI assistant).
+abysspurple|Abyss Purple|free|github|fernsehheft/Abyss-Purple|abysspurple.blueprint|1.0|https://github.com/fernsehheft/Abyss-Purple/releases/download/1.0/abysspurple.blueprint|9d686c9f06233982c5b8bf8790edd4bb9e8869ad51e9802e7d72ada30c50ffcb|https://github.com/fernsehheft/Abyss-Purple|Dark purple theme for the client area and admin area.
+emeraldabyss|Emerald Abyss|free|github|fernsehheft/Emerald-Abyss|emeraldabyss.blueprint|1.0|https://github.com/fernsehheft/Emerald-Abyss/releases/download/1.0/emeraldabyss.blueprint|00575711539b89e6d2ea2cffc1aaadc0f27255dfd13dc5b206729f4c107a581c|https://github.com/fernsehheft/Emerald-Abyss|Green variant of Abyss Purple.
+crimsonabyss|Crimson Abyss|free|github|fernsehheft/Crimson-Abyss|crimsonabyss.blueprint|1.0|https://github.com/fernsehheft/Crimson-Abyss/releases/download/1.0/crimsonabyss.blueprint|66da0bb75f61e52188f2fad61f839322bcc94dce80273bf78e18106799c80617|https://github.com/fernsehheft/Crimson-Abyss|Red variant of Abyss Purple.
+amberabyss|Amber Abyss|free|github|fernsehheft/Amber-Abyss|amberabyss.blueprint|1.0|https://github.com/fernsehheft/Amber-Abyss/releases/download/1.0/amberabyss.blueprint|9420cdd8818bf2200fe5c32f96c6d4c9c5742c4d4e1cde061f18575cf79a1ba0|https://github.com/fernsehheft/Amber-Abyss|Amber variant of Abyss Purple.
+neverpanel|NeverPanel|free|github|fl0r1ch/NeverPanel-Admin-Blueprint|neverpanel.blueprint|1.0.0|https://github.com/fl0r1ch/NeverPanel-Admin-Blueprint/releases/download/1.0.0/neverpanel.blueprint|0286e2d0329073f095f46293415ba64dcd3d34783f9fcf186906d93f4718a157|https://github.com/fl0r1ch/NeverPanel-Admin-Blueprint|Dark purple theme for the admin area only.'
 
 theme_ids() {
-  printf '%s\n' "nebula darkenate lumen lutheme techtyl"
+  cut -d'|' -f1 <<<"$THEME_CATALOG"
 }
 
 theme_exists() {
@@ -102,10 +107,10 @@ theme_print_catalog() {
     else
       suffix="(free, pinned $version)"
     fi
-    output "$(printf '%-10s %-9s %-10s %s' "$id" "$name" "$kind" "$suffix")"
-    output "           $description"
+    output "$(printf '%-13s %-14s %s' "$id" "$name" "$suffix")"
+    output "              $description"
   done
-  output "custom     Custom    any        (install any .blueprint file you provide)"
+  output "custom        Custom         (install any .blueprint file you provide)"
 }
 
 blueprint_is_installed() {

@@ -11,7 +11,12 @@ if [[ ! "$REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
   exit 2
 fi
 
-OLD_REPOSITORY="YOUR_GITHUB_USERNAME/pterodactyl-installer-plus"
+# The current name comes from install.sh, so the script can be run repeatedly.
+OLD_REPOSITORY=$(sed -nE 's/^export GITHUB_REPO="\$\{GITHUB_REPO:-([^}]+)\}"$/\1/p' "$ROOT/install.sh")
+[ -n "$OLD_REPOSITORY" ] || {
+  echo "Could not read the current repository from install.sh." >&2
+  exit 1
+}
 SELF="$ROOT/scripts/set-github-repo.sh"
 changed=0
 

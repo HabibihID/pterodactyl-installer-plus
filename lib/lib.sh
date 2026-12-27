@@ -166,22 +166,22 @@ validate_panel_version() {
 ask_panel_version() {
   if [ -z "$PANEL_MAJOR_VERSION" ]; then
     while true; do
-      echo -n "* Panel version: v1 (stable) or v2 (experimental) [1]: "
+      echo -n "* Panel version: v1 (Blueprint themes, Nookure) or v2 (new, neither) [1]: "
       read -r PANEL_MAJOR_VERSION
       PANEL_MAJOR_VERSION="${PANEL_MAJOR_VERSION:-1}"
       validate_panel_version && break
     done
   fi
   validate_panel_version || return 1
-  if [[ "$PANEL_MAJOR_VERSION" == "2" ]]; then
-    warning "Pterodactyl v2 is pre-release software."
-    echo -n "* Install experimental Panel v2? (y/N): "
-    read -r CONFIRM_EXPERIMENTAL
-    if ! is_yes "$CONFIRM_EXPERIMENTAL"; then
-      error "Installation aborted."
-      exit 1
-    fi
+  if [ "$PANEL_MAJOR_VERSION" == "2" ]; then
+    warning "Panel v2 does not support Blueprint themes or Nookure. Choose v1 if you need them."
   fi
+}
+
+# Panel v2 is installed from its stable release. PTERODACTYL_PANEL_COMMIT opts
+# into a development commit, which has to be built from source.
+panel_from_source() {
+  [ "$PANEL_MAJOR_VERSION" == "2" ] && [ -n "$PTERODACTYL_PANEL_COMMIT" ]
 }
 
 get_latest_release() {
@@ -208,23 +208,18 @@ get_latest_release() {
 }
 
 get_latest_versions() {
-  local response
   case "${1:-}" in
   panel)
     validate_panel_version || return 1
     ensure_jq
     output "Retrieving Panel version information..."
-    if [ "$PANEL_MAJOR_VERSION" == "2" ]; then
-      if [ -z "$PTERODACTYL_PANEL_COMMIT" ]; then
-        response=$(curl -fsSL https://api.github.com/repos/pterodactyl/panel/commits/2.0-develop) || return 1
-        PTERODACTYL_PANEL_COMMIT=$(jq -er '.sha' <<<"$response") || return 1
-      fi
+    if panel_from_source; then
       [[ "$PTERODACTYL_PANEL_COMMIT" =~ ^[0-9a-f]{40}$ ]] || return 1
-      PTERODACTYL_PANEL_VERSION="2.0-develop@$PTERODACTYL_PANEL_COMMIT (experimental)"
+      PTERODACTYL_PANEL_VERSION="2.0-develop@$PTERODACTYL_PANEL_COMMIT (development build)"
       PANEL_DL_URL="https://github.com/pterodactyl/panel/archive/$PTERODACTYL_PANEL_COMMIT.tar.gz"
     else
-      if [[ ! "$PTERODACTYL_PANEL_VERSION" =~ ^v1\.[0-9]+\.[0-9]+$ ]]; then
-        PTERODACTYL_PANEL_VERSION=$(get_latest_release "pterodactyl/panel" 1) || return 1
+      if [[ ! "$PTERODACTYL_PANEL_VERSION" =~ ^v$PANEL_MAJOR_VERSION\.[0-9]+\.[0-9]+$ ]]; then
+        PTERODACTYL_PANEL_VERSION=$(get_latest_release "pterodactyl/panel" "$PANEL_MAJOR_VERSION") || return 1
       fi
       PANEL_DL_URL="https://github.com/pterodactyl/panel/releases/download/$PTERODACTYL_PANEL_VERSION/panel.tar.gz"
     fi

@@ -111,7 +111,7 @@ ptdl_dl() {
 
   output "Installing Panel $PTERODACTYL_PANEL_VERSION"
   curl -fLo panel.tar.gz "$PANEL_DL_URL"
-  if [ "$PANEL_MAJOR_VERSION" == "2" ]; then
+  if panel_from_source; then
     tar -xzvf panel.tar.gz --strip-components=1
   else
     tar -xzvf panel.tar.gz
@@ -130,7 +130,7 @@ install_composer_deps() {
   "$PHP_BIN" /usr/local/bin/composer check-platform-reqs --no-dev
   success "Installed composer dependencies!"
 
-  if [ "$PANEL_MAJOR_VERSION" == "2" ]; then
+  if panel_from_source; then
     output "Building Panel v2 frontend.."
     npm ci --include=dev
     npm run build:production
@@ -146,6 +146,11 @@ configure() {
   [ "$ASSUME_SSL" == true ] && app_url="https://$FQDN"
   [ "$CONFIGURE_LETSENCRYPT" == true ] && app_url="https://$FQDN"
 
+  # Panel v1 treats every non-empty value as "enabled", even the word "false".
+  # "0" disables telemetry on both v1 and v2.
+  local telemetry_option=true
+  [ "$telemetry" == true ] || telemetry_option=0
+
   # Generate encryption key
   "$PHP_BIN" artisan key:generate --force
 
@@ -160,7 +165,7 @@ configure() {
     --redis-host="localhost" \
     --redis-pass="null" \
     --redis-port="6379" \
-    --telemetry="$telemetry" \
+    --telemetry="$telemetry_option" \
     --settings-ui=true
 
   # Fill in environment:database credentials automatically
@@ -361,7 +366,7 @@ dep_install() {
   esac
 
   local setup_url
-  if [ "$PANEL_MAJOR_VERSION" == "2" ]; then
+  if panel_from_source; then
     case "$OS" in
     ubuntu | debian)
       setup_url="https://deb.nodesource.com/setup_22.x"
