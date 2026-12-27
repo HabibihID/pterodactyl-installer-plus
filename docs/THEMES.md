@@ -26,6 +26,11 @@ installer flow; see [`NOOKURE.md`](NOOKURE.md).
 | `lumen` | Lumen | Free | `luminare-dev/lumen-pterodactyl-theme` |
 | `lutheme` | Lutheme | Free | `lucas11222/lutheme` |
 | `techtyl` | Techtyl | Free | `theredstonee/Techtyl` |
+| `abysspurple` | Abyss Purple | Free | `fernsehheft/Abyss-Purple` |
+| `emeraldabyss` | Emerald Abyss | Free | `fernsehheft/Emerald-Abyss` |
+| `crimsonabyss` | Crimson Abyss | Free | `fernsehheft/Crimson-Abyss` |
+| `amberabyss` | Amber Abyss | Free | `fernsehheft/Amber-Abyss` |
+| `neverpanel` | NeverPanel (admin area only) | Free | `fl0r1ch/NeverPanel-Admin-Blueprint` |
 | `custom` | Custom | User supplied | Any valid `.blueprint` archive |
 | `blueprint` | Blueprint | Framework | Blueprint framework only |
 
@@ -33,6 +38,10 @@ Free catalog releases are pinned to a known release and SHA-256 digest in
 `lib/themes.sh`. Pass `--theme-version latest` or a release tag to opt into a
 different GitHub release. A custom checksum can be supplied with
 `--sha256`.
+
+Install one theme at a time: themes change the same pages, so remove the current
+theme before you install another one. The Darkenate project is archived and gets
+no further updates.
 
 ### Nebula licensing
 
@@ -65,6 +74,18 @@ bash install.sh --theme custom --theme-file /root/my-theme.blueprint
 bash install.sh --theme custom --theme-file https://example.test/my-theme.blueprint
 ```
 
+A custom URL may redirect, as GitHub release downloads do. Every redirect target
+must use HTTPS and resolve to a public address.
+
+Update every installed free theme to its latest release:
+
+```bash
+bash install.sh --update-themes
+```
+
+Themes that are already current are skipped. Nebula and custom extensions have no
+update source; install their new `.blueprint` file instead.
+
 Inspect the catalog:
 
 ```bash
@@ -74,6 +95,13 @@ bash install.sh --list-themes
 The interactive menu also supports installing Blueprint only, listing
 installed extensions, updating Blueprint, making a backup, and removing an
 extension.
+
+## Updating Blueprint
+
+`blueprint -upgrade` deletes every installed extension. The menu entry **Update
+Blueprint framework** therefore installs the previous extensions again from their
+`.blueprint` files in the Panel directory. If one of those files is missing, the
+update stops before it changes anything.
 
 ## Backup behavior
 
@@ -102,4 +130,6 @@ Before it changes the panel, the installer:
 6. verifies the supplied or catalog SHA-256 digest when one is available.
 
 Blueprint is then called from the panel directory. Installed status is checked
-against Blueprint's `installed_extensions` database.
+against Blueprint's `installed_extensions` database. The installer also checks
+that the frontend build produced its asset manifest, because Blueprint exits
+successfully even when that build fails.

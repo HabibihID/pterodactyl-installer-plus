@@ -16,8 +16,10 @@ This project is **not associated with the official Pterodactyl Project**.
 - Supports stable/canary menu entries and Panel/Wings uninstallation.
 - Updates an existing Pterodactyl v1 Panel to the official Nookure Panel fork,
   with a mandatory backup and maintenance-mode cleanup.
-- Installs Blueprint and free Blueprint themes: Darkenate, Lumen, Lutheme,
-  Techtyl, and user-supplied custom extensions.
+- Installs Blueprint and nine free Blueprint themes: Darkenate, Lumen, Lutheme,
+  Techtyl, Abyss Purple, Emerald Abyss, Crimson Abyss, Amber Abyss, NeverPanel,
+  and user-supplied custom extensions.
+- Updates installed free themes to their latest release.
 - Installs Nebula from a purchased `.blueprint` file supplied by the user.
 - Creates a Panel archive and optionally a MariaDB/MySQL dump before theme
   changes.
@@ -60,6 +62,12 @@ bash install.sh --theme darkenate
 bash install.sh --theme lumen --theme-version latest
 ```
 
+Update every installed free theme to its latest release:
+
+```bash
+bash install.sh --update-themes
+```
+
 Install a custom Blueprint package:
 
 ```bash
@@ -83,8 +91,14 @@ bash install.sh --nookure --nookure-version theme-1.4.0-1.15.2
 
 The updater requires PHP 8.2+ and Composer, creates a mandatory Panel backup,
 verifies the official GitHub release digest, preserves `.env`, runs the
-upstream update steps, and restores maintenance mode even when an update step
-fails. It rejects Panel v2. See [`docs/NOOKURE.md`](docs/NOOKURE.md) for the
+upstream update steps, and leaves maintenance mode even when an update step
+fails. It rejects Panel v2.
+
+Nookure releases follow the official Panel with a delay. If the release is based
+on an older Panel than the installed one, the update stops, because it would undo
+newer security fixes. Pass `--allow-downgrade` to install it anyway.
+
+See [`docs/NOOKURE.md`](docs/NOOKURE.md) for the
 full behavior and source links.
 
 ### Nebula licensing

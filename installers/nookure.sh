@@ -41,6 +41,8 @@ export NOOKURE_SHA256="${NOOKURE_SHA256:-}"
 export NOOKURE_PACKAGE_FILE="${NOOKURE_PACKAGE_FILE:-}"
 export SKIP_BACKUP=false
 export SKIP_DB_BACKUP="${SKIP_DB_BACKUP:-false}"
+export NOOKURE_ALLOW_DOWNGRADE="${NOOKURE_ALLOW_DOWNGRADE:-false}"
+export COMPOSER_ALLOW_SUPERUSER=1 # Composer otherwise waits for an answer while the Panel is down
 export PANEL_BACKUP_PREFIX="nookure-panel"
 export PANEL_BACKUP_DESCRIPTION="Mandatory Nookure Panel"
 
@@ -57,11 +59,15 @@ valid_nookure_version() {
   [[ "$1" == "latest" || "$1" =~ ^[A-Za-z0-9._-]+$ ]]
 }
 
+# Reads the version from a config/app.php on standard input.
+parse_panel_version() {
+  sed -nE "s/^[[:space:]]*'version'[[:space:]]*=>[[:space:]]*'([^']+)'.*/\1/p"
+}
+
 nookure_panel_version() {
   local app_php="$PANEL_DIR/config/app.php"
   [ -f "$app_php" ] || return 1
-  sed -nE "s/^[[:space:]]*'version'[[:space:]]*=>[[:space:]]*'([^']+)'.*/\1/p" \
-    "$app_php" | head -n 1
+  parse_panel_version <"$app_php"
 }
 
 validate_nookure_panel() {
@@ -153,10 +159,10 @@ verify_nookure_sha256() {
 }
 
 validate_nookure_archive() {
-  local entry component entry_type
+  local listing entry component entry_type
   local components=()
 
-  tar -tzf "$1" >/dev/null || {
+  listing=$(tar -tzf "$1") || {
     error "The Nookure release is not a valid gzip-compressed tar archive."
     return 1
   }
@@ -175,7 +181,7 @@ validate_nookure_archive() {
         return 1
       fi
     done
-  done < <(tar -tzf "$1")
+  done <<<"$listing"
 
   while IFS= read -r entry; do
     entry_type="${entry:0:1}"
@@ -188,10 +194,39 @@ validate_nookure_archive() {
     esac
   done < <(tar -tvzf "$1")
 
-  tar -tzf "$1" | sed 's#^\./##; s#/$##' | grep -Fxq artisan || {
+  # Not `tar | grep -q`: grep exits at the first match, tar then dies from
+  # SIGPIPE and pipefail turns a valid archive into an error.
+  grep -Exq '(\./)?artisan' <<<"$listing" || {
     error "The Nookure archive must contain a top-level artisan file."
     return 1
   }
+}
+
+# Nookure releases follow the official Panel with a delay. Replacing a newer
+# Panel would also remove its security fixes.
+check_nookure_downgrade() {
+  local current target member answer
+
+  current=$(nookure_panel_version)
+  member=$(tar -tzf "$NOOKURE_ARCHIVE" | grep -Ex '(\./)?config/app\.php') || {
+    warning "The Nookure archive does not state its Panel version."
+    return 0
+  }
+  target=$(tar -xOzf "$NOOKURE_ARCHIVE" "$member" | parse_panel_version)
+  output "Nookure is based on Panel v${target:-unknown}; installed is v$current."
+  [[ "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 0
+  [ "$(printf '%s\n' "$current" "$target" | sort -V | tail -n 1)" != "$target" ] || return 0
+
+  warning "This would downgrade the Panel from v$current to v$target and undo newer security fixes."
+  [ "$NOOKURE_ALLOW_DOWNGRADE" != true ] || return 0
+  if [ "${NOOKURE_NONINTERACTIVE:-false}" != true ]; then
+    echo -n "* Downgrade anyway? (y/N): "
+    read -r answer || answer=""
+    is_yes "$answer" && return 0
+  fi
+  error "Nookure was not installed. Wait for a Nookure release based on v$current or newer."
+  output "To accept the downgrade, use: bash install.sh --nookure --allow-downgrade"
+  return 1
 }
 
 nookure_release_metadata() {
@@ -285,6 +320,20 @@ nookure_extract_archive() {
   }
 }
 
+# Nookure overwrites the files that Blueprint patched and changes package.json.
+# Forget the old Blueprint state, so that the next theme install sets it up from
+# scratch instead of building against outdated node_modules.
+nookure_reset_blueprint() {
+  local db="$PANEL_DIR/.blueprint/extensions/blueprint/private/db" themes=""
+
+  [ -f "$db/is_installed" ] || return 0
+  [ ! -s "$db/installed_extensions" ] || themes=$(tr -d '|' <"$db/installed_extensions" | tr ',' ' ')
+  rm -rf -- "$PANEL_DIR/node_modules"
+  rm -f -- "$db/is_installed"
+  : >"$db/installed_extensions"
+  warning "Nookure replaced Blueprint. Install the themes again if you still want them: ${themes:-none}"
+}
+
 nookure_prepare_directories() {
   [ -d "$PANEL_DIR/storage" ] && chmod -R 755 "$PANEL_DIR/storage"
   [ -d "$PANEL_DIR/bootstrap/cache" ] && chmod -R 755 "$PANEL_DIR/bootstrap/cache"
@@ -335,9 +384,11 @@ main() {
   select_nookure_php
   select_nookure_composer
   prepare_nookure_archive
+  check_nookure_downgrade
   backup_panel
   nookure_enter_maintenance
   nookure_extract_archive
+  nookure_reset_blueprint
   nookure_prepare_directories
   output "Updating Nookure Composer dependencies..."
   (cd "$PANEL_DIR" && "$NOOKURE_COMPOSER_BIN" install --no-dev --optimize-autoloader)

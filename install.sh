@@ -79,13 +79,15 @@ Pterodactyl installer+ - panel, Wings, Nookure, Blueprint and themes in one scri
 Usage:
   bash install.sh [--help]
   bash install.sh [--theme [<id>] [theme options]]
+  bash install.sh --update-themes
   bash install.sh --nookure [Nookure options]
   bash install.sh --list-themes
 
 Theme options:
   --theme [<id>]              Open the interactive theme menu, or install <id>
-                              without questions. IDs: nebula, darkenate, lumen,
-                              lutheme, techtyl, custom, blueprint
+                              without questions. IDs: see --list-themes, or
+                              custom, blueprint
+  --update-themes             Update every installed free theme to its latest release
   --theme-file <path|url>     .blueprint file for --theme nebula / --theme custom
                               (also works as a custom package for free theme IDs)
   --theme-version <version>   Install another release of a free theme, or "latest"
@@ -98,6 +100,7 @@ Nookure options:
   --nookure                   Update an existing Panel with the Nookure fork
   --nookure-version <tag>    Use "latest" or a Nookure release tag
   --nookure-sha256 <hex>     Override the expected SHA-256 for panel.tar.gz
+  --allow-downgrade           Install Nookure even if it is based on an older Panel
 
 Theme environment variables:
   PANEL_DIR                   Panel directory (default: /var/www/pterodactyl)
@@ -142,6 +145,16 @@ while [ $# -gt 0 ]; do
       export THEME_NONINTERACTIVE
       shift
     fi
+    ;;
+  --update-themes)
+    THEME_CLI=true
+    THEME_NONINTERACTIVE=true
+    export THEME_NONINTERACTIVE THEME_ACTION=update
+    shift
+    ;;
+  --allow-downgrade)
+    export NOOKURE_ALLOW_DOWNGRADE=true
+    shift
     ;;
   --nookure)
     NOOKURE_CLI=true
@@ -256,13 +269,15 @@ execute() {
   ui_action="${action//_canary/}"
   [[ "$action" == *"canary"* ]] && export GITHUB_SOURCE="main" && export SCRIPT_RELEASE="canary"
   update_lib_source
-  run_ui "$ui_action" |& tee -a "$LOG_PATH"
+  run_ui "$ui_action" |& tee -a "$LOG_PATH" || return 1
 
-  if [[ "$ui_action" == "panel" && "${SKIP_THEME_PROMPT:-false}" != "true" && "${THEME_NONINTERACTIVE:-false}" != "true" ]]; then
+  # Blueprint themes only exist for Panel v1.
+  if [[ "$ui_action" == "panel" && "${SKIP_THEME_PROMPT:-false}" != "true" ]] &&
+    grep -Eqs "'version' => '1\." "${PANEL_DIR:-/var/www/pterodactyl}/config/app.php"; then
     echo -n "* Do you want to install a theme now (Blueprint, Nebula, Darkenate, Lumen, ...)? (y/N): "
     read -r CONFIRM_THEME || CONFIRM_THEME=""
     if is_yes "$CONFIRM_THEME"; then
-      execute "themes"
+      execute "themes" || warning "The theme step failed. Run install.sh --theme later to try again."
     fi
   fi
 
@@ -305,7 +320,7 @@ while [ "$done" == false ]; do
 
     "Install panel with canary version of the script (lives in the branch, may be broken!)"
     "Install Wings with canary version of the script (may be broken!)"
-    "Install both [5] and [6] on the same machine (wings script runs after panel)"
+    "Install both [6] and [7] on the same machine (wings script runs after panel)"
     "Uninstall panel or wings with canary version of the script (may be broken!)"
   )
 
@@ -330,7 +345,10 @@ while [ "$done" == false ]; do
   done
 
   echo -n "* Input 0-$((${#actions[@]} - 1)): "
-  read -r action || action=""
+  read -r action || {
+    error "No input available. Run this script in an interactive terminal."
+    exit 1
+  }
 
   [ -z "$action" ] && error "Input is required" && continue
 

@@ -136,6 +136,25 @@ validate_remote_theme_url() {
   done <<<"$addresses"
 }
 
+# Follow redirects one hop at a time so that every host is checked. GitHub
+# release downloads always redirect once.
+download_user_url() {
+  local url="$1" destination="$2" response hop
+
+  for hop in 1 2 3 4 5; do
+    validate_remote_theme_url "$url" || return 1
+    response=$(curl -fsS --proto '=https' --max-redirs 0 -o "$destination" \
+      -w '%{http_code} %{redirect_url}' "$url") || {
+      error "Could not download $url"
+      return 1
+    }
+    [[ "$response" == 3* ]] || return 0
+    url="${response#* }"
+  done
+  error "Too many redirects (stopped after $hop): $1"
+  return 1
+}
+
 download_or_copy() {
   local source="$1" destination="$2" user_source="${3:-false}"
 
@@ -143,8 +162,7 @@ download_or_copy() {
     cp -- "$source" "$destination"
   elif [[ "$source" =~ ^https:// ]]; then
     if [ "$user_source" == true ]; then
-      validate_remote_theme_url "$source"
-      curl -fsS --proto '=https' --max-redirs 0 -o "$destination" "$source"
+      download_user_url "$source" "$destination"
     else
       curl -fsSL -o "$destination" "$source"
     fi
@@ -155,7 +173,7 @@ download_or_copy() {
 }
 
 validate_blueprint_archive() {
-  local package="$1" entry component
+  local package="$1" listing entry component
   local components=()
 
   unzip -tqq "$package" >/dev/null || {
@@ -163,10 +181,11 @@ validate_blueprint_archive() {
     return 1
   }
 
+  listing=$(unzip -Z1 "$package")
   while IFS= read -r entry; do
     [ -n "$entry" ] || continue
     case "$entry" in
-    /* | *\\*) 
+    /* | *\\*)
       error "Unsafe path in theme archive: $entry"
       return 1
       ;;
@@ -178,9 +197,11 @@ validate_blueprint_archive() {
         return 1
       fi
     done
-  done < <(unzip -Z1 "$package")
+  done <<<"$listing"
 
-  unzip -Z1 "$package" | grep -Fxq 'conf.yml' || {
+  # Not `unzip | grep -q`: grep exits at the first match, unzip then dies from
+  # SIGPIPE and pipefail turns a valid archive into an error.
+  grep -Fxq 'conf.yml' <<<"$listing" || {
     error "The theme archive must contain conf.yml."
     return 1
   }
@@ -409,6 +430,31 @@ install_blueprint() {
   success "Blueprint installed."
 }
 
+# Blueprint exits with status 0 even when the frontend build failed, which
+# leaves the Panel answering every page with an error 500.
+verify_panel_build() {
+  [ -s "$PANEL_DIR/public/assets/manifest.json" ] && return 0
+  error "The Panel frontend build failed, so the Panel is currently broken."
+  output "Read the build errors above. Fix the cause and run: cd $PANEL_DIR && blueprint -build"
+  [ "$SKIP_BACKUP" == true ] || output "To roll back, restore the newest panel-backup archive from $BACKUP_DIR."
+  return 1
+}
+
+# Copy the prepared package into the Panel and install it with Blueprint.
+install_prepared_package() {
+  local destination="$PANEL_DIR/$THEME_INSTALL_ID.blueprint"
+
+  cp -- "$THEME_PACKAGE_FILE" "$destination"
+  chmod 644 "$destination"
+  output "Installing Blueprint extension $THEME_INSTALL_ID..."
+  (cd "$PANEL_DIR" && blueprint -install "$THEME_INSTALL_ID")
+  verify_panel_build
+  theme_is_installed "$THEME_INSTALL_ID" || {
+    error "Blueprint did not report $THEME_INSTALL_ID as installed."
+    return 1
+  }
+}
+
 install_extension() {
   local destination
 
@@ -420,27 +466,86 @@ install_extension() {
   fi
   backup_panel
   install_blueprint
-  cp -- "$THEME_PACKAGE_FILE" "$destination"
-  chmod 644 "$destination"
-  output "Installing Blueprint extension $THEME_INSTALL_ID..."
-  (cd "$PANEL_DIR" && blueprint -install "$THEME_INSTALL_ID")
-  theme_is_installed "$THEME_INSTALL_ID" || {
-    error "Blueprint did not report $THEME_INSTALL_ID as installed."
-    return 1
-  }
+  install_prepared_package
   success "$(theme_get "$THEME_ID" name 2>/dev/null || printf '%s' "$THEME_INSTALL_ID") installed."
+}
+
+# Update every installed theme that has a GitHub release in the catalogue.
+update_themes() {
+  local id installed=() backed_up=false updated=0
+
+  blueprint_is_installed && mapfile -t installed < <(theme_installed_extensions)
+  [ "${#installed[@]}" -gt 0 ] || {
+    output "No Blueprint themes are installed."
+    return 0
+  }
+  THEME_FILE="" THEME_SHA256="" THEME_VERSION=latest
+  for id in "${installed[@]}"; do
+    if ! theme_exists "$id" || [ "$(theme_get "$id" source)" != github ]; then
+      output "$id: no automatic update source; install the new .blueprint file yourself."
+      continue
+    fi
+    THEME_ID="$id"
+    prepare_theme_package
+    if cmp -s "$THEME_PACKAGE_FILE" "$PANEL_DIR/$id.blueprint"; then
+      output "$id: already up to date."
+    else
+      [ "$backed_up" == true ] || backup_panel
+      backed_up=true
+      install_prepared_package
+      updated=$((updated + 1))
+    fi
+    cleanup_theme_package
+  done
+  success "Theme update completed ($updated updated)."
 }
 
 install_blueprint_only() {
   backup_panel
   install_blueprint
+  verify_panel_build
 }
 
+# `blueprint -upgrade` deletes the .blueprint directory and with it every
+# installed extension, so they are installed again afterwards.
 upgrade_blueprint() {
+  local id installed=() missing=()
+
+  blueprint_is_installed && mapfile -t installed < <(theme_installed_extensions)
+  for id in "${installed[@]}"; do
+    [ -f "$PANEL_DIR/$id.blueprint" ] || missing+=("$id")
+  done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    error "Updating Blueprint would remove these extensions for good: ${missing[*]}"
+    output "Put their .blueprint files in $PANEL_DIR, or remove the extensions, and try again."
+    return 1
+  fi
   backup_panel
   install_blueprint
   output "Updating Blueprint framework..."
   (cd "$PANEL_DIR" && printf 'y\n' | blueprint -upgrade)
+  if [ "${#installed[@]}" -gt 0 ]; then
+    output "Installing the previous extensions again: ${installed[*]}"
+    (cd "$PANEL_DIR" && blueprint -install "${installed[@]}")
+    for id in "${installed[@]}"; do
+      theme_is_installed "$id" || {
+        error "Blueprint was updated, but $id could not be installed again."
+        return 1
+      }
+    done
+  fi
+  # The update builds the frontend before the extensions are back. An extension
+  # with components makes that build fail, and Blueprint then stops halfway
+  # with the Panel in maintenance mode.
+  if ! blueprint_is_installed; then
+    output "Completing the interrupted Blueprint setup..."
+    (cd "$PANEL_DIR" && printf 'y\n' | blueprint -rerun-install)
+    blueprint_is_installed || {
+      error "Blueprint did not finish its update. The Panel may still be in maintenance mode."
+      return 1
+    }
+  fi
+  verify_panel_build
   success "Blueprint update completed."
 }
 
@@ -461,6 +566,7 @@ remove_extension() {
     error "Blueprint still reports $THEME_ID as installed."
     return 1
   }
+  verify_panel_build
   success "Extension removed: $THEME_ID"
 }
 
@@ -483,6 +589,10 @@ main() {
   upgrade)
     validate_panel_for_themes
     upgrade_blueprint
+    ;;
+  update)
+    validate_panel_for_themes
+    update_themes
     ;;
   remove)
     validate_panel_for_themes

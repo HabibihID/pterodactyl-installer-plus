@@ -44,6 +44,14 @@ sudo bash install.sh --nookure \
   --nookure-sha256 <sha256>
 ```
 
+Nookure releases follow the official Panel with a delay. If the release is based
+on an older version than the installed Panel, the updater stops before it changes
+anything. To accept the downgrade and the loss of newer security fixes:
+
+```bash
+sudo bash install.sh --nookure --allow-downgrade
+```
+
 The interactive main menu has a separate **Install/update Nookure Panel fork**
 entry. It asks for the release tag and confirmation before starting.
 
@@ -55,13 +63,15 @@ Before changing the Panel, the updater:
 2. checks PHP 8.2+ and Composer;
 3. resolves the official GitHub release and verifies its SHA-256 digest;
 4. rejects absolute, backslash, and `..` paths in the tar archive;
-5. creates a mandatory `nookure-panel-backup-*.tar.gz` archive;
-6. attempts a MariaDB/MySQL dump unless `SKIP_DB_BACKUP=true`;
-7. enters Laravel maintenance mode;
-8. extracts the release without overwriting `.env`;
-9. runs Composer, clears view/config caches, and runs migrations/seeding;
-10. restores Panel ownership and restarts the Laravel queue;
-11. leaves maintenance mode.
+5. refuses to replace a newer Panel version without your consent;
+6. creates a mandatory `nookure-panel-backup-*.tar.gz` archive;
+7. attempts a MariaDB/MySQL dump unless `SKIP_DB_BACKUP=true`;
+8. enters Laravel maintenance mode;
+9. extracts the release without overwriting `.env`, and resets Blueprint if it was
+   installed;
+10. runs Composer, clears view/config caches, and runs migrations/seeding;
+11. restores Panel ownership and restarts the Laravel queue;
+12. leaves maintenance mode.
 
 If a step fails after this run entered maintenance mode, the installer attempts
 `php artisan up` before exiting. If the Panel was already in maintenance mode,
@@ -70,6 +80,12 @@ that state is preserved.
 Backups are written under
 `/var/backups/pterodactyl-installer` by default. Override the location with
 `BACKUP_DIR`; override the Panel path with `PANEL_DIR`.
+
+## Nookure and Blueprint themes
+
+Blueprint themes work on a Nookure Panel, but the order matters. Nookure replaces
+the files that Blueprint patched, so an update removes installed Blueprint themes.
+The updater names them; install them again afterwards.
 
 ## Licensing and attribution
 

@@ -113,82 +113,84 @@ remove_theme() {
   fi
 }
 
+update_blueprint() {
+  if confirm "Update the Blueprint framework and install the current themes again"; then
+    run_theme_action upgrade
+  fi
+}
+
+update_themes() {
+  if confirm "Update all installed themes to their latest release"; then
+    run_theme_action update
+  fi
+}
+
+install_blueprint_only() {
+  export THEME_ID=blueprint
+  if confirm "Install Blueprint framework"; then
+    run_theme_action install
+  fi
+}
+
+# The catalogue themes come first; the other entries follow.
+labels=()
+actions=()
+build_menu() {
+  local id suffix
+  for id in $(theme_ids); do
+    suffix=""
+    [ "$(theme_get "$id" kind)" != paid ] || suffix=" (paid; provide purchased .blueprint)"
+    labels+=("Install $(theme_get "$id" name)$suffix")
+    actions+=("install_catalog_theme $id")
+  done
+  labels+=("Install a custom .blueprint extension")
+  actions+=("install_custom_theme")
+  labels+=("Update installed themes")
+  actions+=("update_themes")
+  labels+=("Remove an installed extension")
+  actions+=("remove_theme")
+  labels+=("Show catalogue and installed extensions")
+  actions+=("run_theme_action list")
+  labels+=("Install Blueprint only")
+  actions+=("install_blueprint_only")
+  labels+=("Update Blueprint framework (keeps installed themes)")
+  actions+=("update_blueprint")
+  labels+=("Back up the panel now")
+  actions+=("run_theme_action backup")
+}
+
 show_menu() {
+  local i
   print_brake 70
   output "Theme manager (Blueprint / Pterodactyl v1.x)"
-  output "[1] Install Nebula (paid; provide purchased .blueprint)"
-  output "[2] Install Darkenate"
-  output "[3] Install Lumen"
-  output "[4] Install Lutheme"
-  output "[5] Install Techtyl"
-  output "[6] Install a custom .blueprint extension"
-  output "[7] Install/update Blueprint only"
-  output "[8] Show catalogue and installed extensions"
-  output "[9] Update Blueprint framework"
-  output "[10] Back up the panel now"
-  output "[11] Remove an installed extension"
+  for i in "${!labels[@]}"; do
+    output "[$((i + 1))] ${labels[$i]}"
+  done
   output "[0] Exit"
   print_brake 70
 }
 
 main() {
   local choice
+  local action=()
 
   if [ "${THEME_NONINTERACTIVE:-false}" == true ]; then
     run_theme_action "${THEME_ACTION:-install}"
     return
   fi
 
+  build_menu
   while true; do
     show_menu
-    echo -n "* Input 0-11: "
+    echo -n "* Input 0-${#labels[@]}: "
     read -r choice || choice=""
-    case "$choice" in
-    0 | "")
-      return 0
-      ;;
-    1)
-      install_catalog_theme nebula
-      ;;
-    2)
-      install_catalog_theme darkenate
-      ;;
-    3)
-      install_catalog_theme lumen
-      ;;
-    4)
-      install_catalog_theme lutheme
-      ;;
-    5)
-      install_catalog_theme techtyl
-      ;;
-    6)
-      install_custom_theme
-      ;;
-    7)
-      export THEME_ID=blueprint
-      if confirm "Install Blueprint framework"; then
-        run_theme_action install
-      fi
-      ;;
-    8)
-      run_theme_action list
-      ;;
-    9)
-      if confirm "Update the Blueprint framework"; then
-        run_theme_action upgrade
-      fi
-      ;;
-    10)
-      run_theme_action backup
-      ;;
-    11)
-      remove_theme
-      ;;
-    *)
+    [ -n "$choice" ] && [ "$choice" != 0 ] || return 0
+    if [[ ! "$choice" =~ ^[1-9][0-9]?$ ]] || ((choice > ${#labels[@]})); then
       error "Invalid theme menu option."
-      ;;
-    esac
+      continue
+    fi
+    read -r -a action <<<"${actions[$((choice - 1))]}"
+    "${action[@]}" || error "The action did not complete. Returning to the theme menu."
   done
 }
 

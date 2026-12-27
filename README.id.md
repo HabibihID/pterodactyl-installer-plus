@@ -14,8 +14,10 @@ dan **tidak berafiliasi dengan Pterodactyl Project resmi**.
 - Dukungan menu stable/canary dan uninstall Panel/Wings.
 - Update Panel v1 yang sudah ada ke fork Panel Nookure resmi, dengan backup
   wajib dan pembersihan maintenance mode.
-- Instalasi Blueprint dan tema Darkenate, Lumen, Lutheme, Techtyl, custom,
-  serta Nebula melalui file berlisensi milik pengguna.
+- Instalasi Blueprint dan sembilan tema gratis: Darkenate, Lumen, Lutheme,
+  Techtyl, Abyss Purple, Emerald Abyss, Crimson Abyss, Amber Abyss, NeverPanel,
+  tema custom, serta Nebula melalui file berlisensi milik pengguna.
+- Update tema gratis yang terpasang ke rilis terbaru.
 - Backup Panel dan percobaan dump database sebelum perubahan tema.
 - Validasi versi Panel, checksum SHA-256, dan keamanan path di arsip ZIP.
 
@@ -49,6 +51,7 @@ sudo bash install.sh --list-themes
 sudo bash install.sh --theme darkenate
 sudo bash install.sh --theme lumen --theme-version latest
 sudo bash install.sh --theme custom --theme-file /root/theme.blueprint
+sudo bash install.sh --update-themes
 ```
 
 Untuk memasang/update fork Panel Nookure:
@@ -62,6 +65,11 @@ Nookure bukan extension Blueprint. Installer memerlukan PHP 8.2+ dan Composer,
 membuat backup Panel wajib, memverifikasi checksum release resmi GitHub,
 mempertahankan `.env`, menjalankan langkah update upstream, dan berusaha
 mengeluarkan Panel dari maintenance mode jika update gagal. Panel v2 ditolak.
+
+Rilis Nookure biasanya menyusul Panel resmi. Jika basisnya lebih lama daripada
+Panel yang terpasang, update dihentikan karena akan menghapus perbaikan keamanan
+terbaru. Pakai `--allow-downgrade` jika tetap ingin memasangnya.
+
 Lihat [`docs/NOOKURE.md`](docs/NOOKURE.md) untuk detail dan sumber resmi.
 
 Setelah repository dipublikasikan, one-liner yang digunakan adalah:
@@ -76,7 +84,7 @@ Untuk fork lain, ganti URL repository dengan:
 bash scripts/set-github-repo.sh username/pterodactyl-installer-plus
 ```
 
-Script akan mengubah URL GitHub placeholder di file proyek. Review diff
+Script akan mengubah nama repository di semua file proyek. Review diff
 sebelum commit dan push.
 
 ## Kompatibilitas tema
@@ -93,7 +101,7 @@ Detail tema, backup, checksum, dan format custom package ada di
 
 ```bash
 sudo bash tests/run-tests.sh
-/tmp/opencode/tools/shellcheck-v0.10.0/shellcheck -e SC1091 \
+shellcheck -e SC1091 \
   install.sh lib/*.sh installers/*.sh ui/*.sh tests/*.sh scripts/*.sh
 ```
 
