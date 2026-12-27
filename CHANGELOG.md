@@ -17,6 +17,7 @@ Reserved for changes after the initial public release.
 - Free themes Abyss Purple, Emerald Abyss, Crimson Abyss, Amber Abyss and
   NeverPanel.
 - `--allow-downgrade` for `--nookure`.
+- Nookure in the theme menu and as `--theme nookure`.
 
 ### Changed
 

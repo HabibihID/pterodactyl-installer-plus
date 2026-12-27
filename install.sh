@@ -86,7 +86,7 @@ Usage:
 Theme options:
   --theme [<id>]              Open the interactive theme menu, or install <id>
                               without questions. IDs: see --list-themes, or
-                              custom, blueprint
+                              custom, blueprint. "nookure" equals --nookure
   --update-themes             Update every installed free theme to its latest release
   --theme-file <path|url>     .blueprint file for --theme nebula / --theme custom
                               (also works as a custom package for free theme IDs)
@@ -137,8 +137,16 @@ while [ $# -gt 0 ]; do
     shift
     ;;
   --theme)
-    THEME_CLI=true
     shift
+    # Nookure replaces the whole Panel, so it has its own installer.
+    if [ "${1:-}" == nookure ]; then
+      NOOKURE_CLI=true
+      NOOKURE_NONINTERACTIVE=true
+      export NOOKURE_NONINTERACTIVE
+      shift
+      continue
+    fi
+    THEME_CLI=true
     if [ $# -gt 0 ] && [[ "$1" != -* ]]; then
       export THEME_ID="$1"
       THEME_NONINTERACTIVE=true
@@ -226,7 +234,6 @@ if [ "$LIST_THEMES" == true ]; then
   print_brake 70
   output "Install one with: bash install.sh --theme <id> [--theme-file <path|url>]"
   output "Nebula is paid: purchase it from the official vendor to receive nebula.blueprint."
-  output "Nookure is a separate Panel fork: run bash install.sh --nookure."
   exit 0
 fi
 

@@ -110,6 +110,8 @@ theme_print_catalog() {
     output "$(printf '%-13s %-14s %s' "$id" "$name" "$suffix")"
     output "              $description"
   done
+  output "nookure       Nookure        (free, replaces the whole Panel)"
+  output "              Panel fork with its own design. Removes installed Blueprint themes."
   output "custom        Custom         (install any .blueprint file you provide)"
 }
 

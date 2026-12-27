@@ -6,7 +6,8 @@ panel and Wings installers so an already-running panel can be backed up and
 themed without reinstalling it.
 
 Nookure is not a Blueprint theme. It is a full Panel fork update with its own
-installer flow; see [`NOOKURE.md`](NOOKURE.md).
+installer flow; see [`NOOKURE.md`](NOOKURE.md). The theme menu and
+`--theme nookure` start that flow.
 
 ## Compatibility
 

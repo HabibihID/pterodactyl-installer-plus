@@ -52,8 +52,11 @@ anything. To accept the downgrade and the loss of newer security fixes:
 sudo bash install.sh --nookure --allow-downgrade
 ```
 
+`--theme nookure` does the same as `--nookure`.
+
 The interactive main menu has a separate **Install/update Nookure Panel fork**
-entry. It asks for the release tag and confirmation before starting.
+entry, and the theme menu lists Nookure too. Both ask for the release tag and
+confirmation before starting.
 
 ## Update behavior
 

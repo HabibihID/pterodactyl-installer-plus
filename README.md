@@ -71,6 +71,7 @@ Install a free theme:
 ```bash
 bash install.sh --theme darkenate
 bash install.sh --theme lumen --theme-version latest
+bash install.sh --theme nookure   # replaces the whole Panel, see below
 ```
 
 Update every installed free theme to its latest release:

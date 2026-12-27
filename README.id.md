@@ -66,6 +66,7 @@ Pilih v1 jika ingin memakai tema atau Nookure.
 sudo bash install.sh --list-themes
 sudo bash install.sh --theme darkenate
 sudo bash install.sh --theme lumen --theme-version latest
+sudo bash install.sh --theme nookure   # mengganti seluruh panel, lihat bagian Nookure
 sudo bash install.sh --theme custom --theme-file /root/theme.blueprint
 sudo bash install.sh --update-themes
 ```
@@ -77,7 +78,7 @@ Pasang satu tema saja. Hapus tema lama lewat menu sebelum memasang tema lain.
 Nookure dipasang di atas Panel v1 yang sudah ada:
 
 ```bash
-sudo bash install.sh --nookure
+sudo bash install.sh --nookure          # sama dengan --theme nookure
 sudo bash install.sh --nookure --nookure-version theme-1.4.0-1.15.2
 ```
 

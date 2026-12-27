@@ -143,6 +143,8 @@ build_menu() {
     labels+=("Install $(theme_get "$id" name)$suffix")
     actions+=("install_catalog_theme $id")
   done
+  labels+=("Install Nookure (free; replaces the whole Panel)")
+  actions+=("run_ui nookure")
   labels+=("Install a custom .blueprint extension")
   actions+=("install_custom_theme")
   labels+=("Update installed themes")

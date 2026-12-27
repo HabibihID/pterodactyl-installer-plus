@@ -570,6 +570,26 @@ printf '0\ny\n' | PANEL_DIR="$PANEL" bash "$CHECKOUT/install.sh" >"$TMP/out.txt"
 [ ! -e "$TMP/themes-ran" ] || fail "Blueprint themes were offered on Panel v2"
 sed -i "s/'version' => '[^']*'/'version' => '1.15.1'/" "$PANEL/config/app.php"
 
+echo "Checking Nookure is available as a theme..."
+assert_contains "* nookure " "$TMP/catalogue.txt"
+nookure_env() {
+  env PANEL_DIR="$PANEL" BACKUP_DIR="$BACKUPS" SKIP_DB_BACKUP=true NOOKURE_PACKAGE_FILE="$TMP/long.tar.gz" \
+    NOOKURE_PHP_BIN="$BIN/nookure-php" NOOKURE_COMPOSER_BIN="$BIN/composer" "$@"
+}
+: >"$NOOKURE_LOG"
+nookure_env bash "$ROOT/install.sh" --theme nookure >"$TMP/out.txt" 2>&1 ||
+  fail "--theme nookure failed: $(tail -n 5 "$TMP/out.txt")"
+assert_contains "composer install" "$NOOKURE_LOG"
+expect_failure nookure_env bash "$ROOT/install.sh" --theme nookure --no-backup >"$TMP/out.txt" 2>&1
+
+: >"$NOOKURE_LOG"
+printf '0\n' | nookure_env bash "$ROOT/install.sh" --theme >"$TMP/out.txt" 2>&1
+CHOICE=$(sed -nE 's/^\* \[([0-9]+)\] Install Nookure.*/\1/p' "$TMP/out.txt")
+[ -n "$CHOICE" ] || fail "The theme menu does not list Nookure"
+printf '%s\n\ny\n0\n' "$CHOICE" | nookure_env bash "$ROOT/install.sh" --theme >"$TMP/out.txt" 2>&1 ||
+  fail "Nookure failed from the theme menu: $(tail -n 5 "$TMP/out.txt")"
+assert_contains "composer install" "$NOOKURE_LOG"
+
 echo "Checking the repository rename helper..."
 mkdir -p "$CHECKOUT/scripts"
 cp "$ROOT/scripts/set-github-repo.sh" "$CHECKOUT/scripts/"
