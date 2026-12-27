@@ -44,6 +44,8 @@ Reserved for changes after the initial public release.
 - A failed frontend build was reported as a successful theme installation.
 - Custom theme URLs that redirect, such as GitHub release downloads, failed.
 - Declining telemetry still enabled it on Panel v1.
+- Logging in was impossible when the Let's Encrypt certificate failed and the
+  Panel fell back to HTTP.
 - An error in the theme menu closed the installer, and a failed theme cancelled a
   combined Wings installation.
 - The main menu looped forever without a terminal, and the combined canary entry

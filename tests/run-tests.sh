@@ -550,6 +550,17 @@ for wanted in true false; do
   [ "$(<"$TMP/telemetry")" == "$wanted" ] || fail "telemetry=$wanted was stored as $(<"$TMP/telemetry")"
 done
 
+echo "Checking the Panel login works after HTTPS falls back to HTTP..."
+mkdir -p "$TMP/fallback"
+printf 'APP_URL="https://panel.test"\nSESSION_SECURE_COOKIE=true\n' >"$TMP/fallback/.env"
+printf 'n\n' | (cd "$TMP/fallback" && FQDN=panel.test email=a@panel.test PHP_BIN=true bash -c '
+  output() { :; }; warning() { :; }; success() { :; }; is_yes() { [ "$1" == y ]; }
+  certbot() { return 1; }; configure_nginx() { :; }
+  eval "$(sed -n "/^letsencrypt() {/,/^}/p" "$1/installers/panel.sh")"
+  letsencrypt' _ "$ROOT") >/dev/null
+assert_contains "APP_URL=http://panel.test" "$TMP/fallback/.env"
+grep -q SESSION_SECURE_COOKIE "$TMP/fallback/.env" && fail "HTTPS-only login cookies remain on an HTTP Panel"
+
 echo "Checking the main menu..."
 timeout 20 bash "$ROOT/install.sh" </dev/null >"$TMP/menu.txt" 2>&1 && fail "The menu accepted an empty input"
 [ "$(grep -c 'What would you like to do' "$TMP/menu.txt")" == 1 ] || fail "The menu loops forever without input"

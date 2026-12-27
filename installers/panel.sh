@@ -415,6 +415,8 @@ letsencrypt() {
       ASSUME_SSL=false
       CONFIGURE_LETSENCRYPT=false
       sed -i "s@^APP_URL=.*@APP_URL=http://$FQDN@" .env
+      # Set by p:environment:setup for https URLs; over HTTP it makes every login fail.
+      sed -i '/^SESSION_SECURE_COOKIE=/d' .env
       "$PHP_BIN" artisan config:clear
       "$PHP_BIN" artisan queue:restart
       configure_nginx
